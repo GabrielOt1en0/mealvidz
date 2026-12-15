@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MealTube</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    width: 100%;
+    min-height: 100vh;
+    overflow-x: hidden;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to right, #24243e, #302b63, #0f0c29);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    position: relative;
+}
+
+.circle-1,
+.circle-2,
+.circle-3 {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(2px);
+    animation: float 6s ease-in-out infinite;
+    z-index: 0;
+}
+
+.circle-1 {
+    width: 500px;
+    height: 500px;
+    top: 5%;
+    left: 10%;
+    background: linear-gradient(to right, #8E54E9, #4776E6);
+}
+
+.circle-2 {
+    width: 350px;
+    height: 350px;
+    bottom: 5%;
+    right: 10%;
+    background: linear-gradient(to right, #f80759, #bc4e9c);
+}
+
+.circle-3 {
+    width: 150px;
+    height: 150px;
+    top: 20%;
+    right: 30%;
+    background: linear-gradient(to right, #ff5e62, #ff9966);
+}
+
+.navbar {
+    position: relative;
+    z-index: 2;
+    width: min(94vw, 520px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    margin-bottom: 20px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: white;
+}
+
+.nav-brand {
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.nav-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+}
+
+.logout-btn {
+    width: auto;
+    margin-top: 0;
+    padding: 8px 14px;
+    font-size: 13px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.logout-btn:hover {
+    background: rgba(248, 7, 89, 0.6);
+    transform: none;
+}
+
+.card {
+    position: relative;
+    z-index: 2;
+    width: min(94vw, 520px);
+    padding: 30px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+
+h1 {
+    color: white;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+label {
+    color: white;
+    display: block;
+    margin-bottom: 8px;
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+select {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    outline: none;
+    margin-bottom: 10px;
+    background: rgba(255,255,255,0.18);
+    color: white;
+    font-size: 15px;
+}
+
+option {
+    color: black;
+}
+
+.search-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(to right, #4776E6, #8E54E9);
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+    margin-top: 15px;
+}
+
+.search-btn:hover {
+    transform: scale(1.02);
+}
+
+.history-section {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.history-title {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+}
+
+.history-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.history-chip {
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: white;
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.history-chip:hover {
+    background: rgba(142, 84, 233, 0.55);
+}
+
+.history-empty {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 13px;
+}
+
+#results {
+    margin-top: 25px;
+    color: white;
+}
+
+.video-card {
+    margin-bottom: 20px;
+    background: rgba(255,255,255,0.08);
+    padding: 10px;
+    border-radius: 12px;
+}
+
+.video-title {
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+@keyframes float {
+    0% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-15px);
+    }
+    100% {
+        transform: translateY(0px);
+    }
+}
+
+/* Hide main content until auth check completes */
+body.auth-pending .navbar,
+body.auth-pending .card {
+    visibility: hidden;
+}
+</style>
+</head>
+
+<body class="auth-pending">
+
+<div class="circle-1"></div>
+<div class="circle-2"></div>
+<div class="circle-3"></div>
+
+<nav class="navbar">
+    <div class="nav-brand">MealTube 🍜</div>
+    <div class="nav-user">
+        <span id="welcomeUser">Hi!</span>
+        <button class="logout-btn" onclick="logoutUser()">Logout</button>
+    </div>
+</nav>
+
+<div class="card">
+
+    <h1>Find Your Meal Video</h1>
+
+    <label for="duration">Select Video Duration</label>
+    <select id="duration">
+        <option value="short">5-15 mins</option>
+        <option value="medium">15-20 mins</option>
+        <option value="long">20 mins+</option>
+    </select>
+
+    <label for="genre">Select Genre</label>
+    <select id="genre">
+        <option value="gaming">Gaming</option>
+        <option value="food">Food</option>
+        <option value="video essay">Video Essay</option>
+        <option value="commentary">Audio Commentary</option>
+        <option value="podcast">Podcast</option>
+    </select>
+
+    <button class="search-btn" onclick="searchVideos()">
+        Find Meal Videos
+    </button>
+
+    <div class="history-section">
+        <div class="history-title">Recent Searches</div>
+        <div id="historyChips" class="history-chips">
+            <span class="history-empty">Loading history...</span>
+        </div>
+    </div>
+
+    <div id="results"></div>
+
+</div>
+
+<script>
+
+const durationLabels = {
+    short: "5-15 mins",
+    medium: "15-20 mins",
+    long: "20 mins+"
+};
+
+const genreLabels = {
+    gaming: "Gaming",
+    food: "Food",
+    "video essay": "Video Essay",
+    commentary: "Commentary",
+    podcast: "Podcast"
+};
+
+// Verify authentication immediately on page load
+(async function initApp() {
+    try {
+        const res = await fetch("get_user.php");
+        const user = await res.json();
+
+        if (!user.logged_in) {
+            window.location.replace("login.html");
+            return;
+        }
+
+        document.getElementById("welcomeUser").textContent = `Hi, ${user.username}`;
+        document.body.classList.remove("auth-pending");
+        loadHistory();
+    } catch (error) {
+        console.error("Failed to verify session:", error);
+        window.location.replace("login.html");
+    }
+})();
+
+async function logoutUser() {
+    try {
+        await fetch("logout.php", {
+            method: "POST",
+            headers: { "Accept": "application/json" }
+        });
+    } catch (error) {
+        console.error("Logout error:", error);
+    }
+    window.location.replace("login.html");
+}
+
+async function loadHistory() {
+    const container = document.getElementById("historyChips");
+    try {
+        const res = await fetch("get_preferences.php");
+        if (res.status === 401) {
+            window.location.replace("login.html");
+            return;
+        }
+        const data = await res.json();
+
+        if (!data.success || !data.preferences || data.preferences.length === 0) {
+            container.innerHTML = '<span class="history-empty">No recent searches yet.</span>';
+            return;
+        }
+
+        container.innerHTML = "";
+        data.preferences.forEach(pref => {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "history-chip";
+            const gLabel = genreLabels[pref.genre] || pref.genre;
+            const dLabel = durationLabels[pref.duration] || pref.duration;
+            chip.textContent = `${gLabel} · ${dLabel}`;
+            chip.addEventListener("click", () => {
+                document.getElementById("genre").value = pref.genre;
+                document.getElementById("duration").value = pref.duration;
+                searchVideos();
+            });
+            container.appendChild(chip);
+        });
+    } catch (error) {
+        console.error("Could not load history:", error);
+        container.innerHTML = '<span class="history-empty">Could not load history.</span>';
+    }
+}
+
+async function searchVideos() {
+
+    const duration = document.getElementById("duration").value;
+    const genre = document.getElementById("genre").value;
+    const results = document.getElementById("results");
+
+    results.innerHTML = "<p>Loading videos...</p>";
+    try {
+        const saveRes = await fetch('save_preferences.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ genre: genre, duration: duration })
+        });
+        if (saveRes.status === 401) {
+            window.location.replace("login.html");
+            return;
+        }
+        loadHistory();
+    } catch (error) {
+        console.error("Could not save to database:", error);
+    }
+
+    try {
+        const response = await fetch(`search_videos.php?genre=${encodeURIComponent(genre)}&duration=${encodeURIComponent(duration)}`);
+        const data = await response.json();
+
+        if (data.success && data.items) {
+            displayResults(data.items);
+        } else {
+            results.innerHTML = `<p>${escapeHtml(data.message || "No videos found.")}</p>`;
+        }
+
+    } catch(error) {
+        results.innerHTML = "<p>Something went wrong fetching videos.</p>";
+        console.error(error);
+    }
+}
+
+function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str || "";
+    return div.innerHTML;
+}
+
+function displayResults(videos) {
+
+    const results = document.getElementById("results");
+
+    results.innerHTML = "";
+
+    if(!videos || videos.length === 0) {
+        results.innerHTML = "<p>No videos found.</p>";
+        return;
+    }
+
+    videos.forEach(video => {
+
+        const videoId = video.id.videoId;
+        const rawTitle = video.snippet.title;
+        const safeTitle = escapeHtml(rawTitle);
+
+        results.innerHTML += `
+        <div class="video-card">
+
+<iframe
+    width="100%"
+    height="200"
+    src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}"
+    title="${safeTitle}"
+    frameborder="0"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen>
+</iframe>
+
+<p class="video-title">${safeTitle}</p>
+
+</div>
+        `;
+    });
+}
+
+</script>
+
+</body>
+</html>

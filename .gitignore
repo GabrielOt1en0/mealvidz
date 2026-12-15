@@ -1,0 +1,17 @@
+# Local configuration & secrets
+config.php
+.env
+*.local.php
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE & editor directories
+.vscode/
+.idea/
+
+# Logs & PHP session files
+*.log
+sess_*

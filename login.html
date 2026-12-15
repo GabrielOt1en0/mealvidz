@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>MealTube - Login</title>
+        <style>
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                width: 100%;
+                min-height: 100vh;
+                overflow-x: hidden;
+                font-family: Arial, sans-serif;
+                background: linear-gradient(to right, #24243e, #302b63, #0f0c29);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                position: relative;
+            }
+
+            .circle-1,
+            .circle-2,
+            .circle-3 {
+                position: absolute;
+                border-radius: 50%;
+                filter: blur(2px);
+                animation: float 6s ease-in-out infinite;
+            }
+
+            .circle-1 {
+                width: 500px;
+                height: 500px;
+                top: 5%;
+                left: 10%;
+                background: linear-gradient(to right, #8E54E9, #4776E6);
+            }
+
+            .circle-2 {
+                width: 350px;
+                height: 350px;
+                bottom: 5%;
+                right: 10%;
+                background: linear-gradient(to right, #f80759, #bc4e9c);
+            }
+
+            .circle-3 {
+                width: 150px;
+                height: 150px;
+                top: 20%;
+                right: 30%;
+                background: linear-gradient(to right, #ff5e62, #ff9966);
+            }
+
+            .card {
+                position: relative;
+                z-index: 2;
+                width: min(92vw, 380px);
+                padding: 30px;
+                border-radius: 20px;
+                background: rgba(255, 255, 255, 0.1);
+                border: 1px solid rgba(255,255,255,0.2);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            }
+
+            h1 {
+                color: white;
+                text-align: center;
+                margin-bottom: 20px;
+            }
+
+            label {
+                color: white;
+                display: block;
+                margin-bottom: 8px;
+                margin-top: 15px;
+                font-size: 14px;
+            }
+
+            input[type="text"],
+            input[type="password"] {
+                width: 100%;
+                padding: 11px 14px;
+                background: rgba(255, 255, 255, 0.08);
+                border: 1px solid rgba(255,255,255,0.3);
+                border-radius: 10px;
+                color: white;
+                font-size: 15px;
+                outline: none;
+            }
+
+            input[type="text"]:focus,
+            input[type="password"]:focus {
+                border-color: #8E54E9;
+            }
+
+            button {
+                width: 100%;
+                padding: 14px;
+                border: none;
+                border-radius: 10px;
+                background: linear-gradient(to right, #4776E6, #8E54E9);
+                color: white;
+                font-size: 16px;
+                cursor: pointer;
+                transition: 0.3s;
+                margin-top: 20px;
+            }
+
+            button:hover {
+                transform: scale(1.03);
+            }
+
+            .status-message {
+                margin-top: 14px;
+                font-size: 14px;
+                text-align: center;
+                min-height: 18px;
+            }
+
+            .status-error {
+                color: #ff8a8a;
+            }
+
+            .status-success {
+                color: #8affb4;
+            }
+
+            .auth-link {
+                color: rgba(255, 255, 255, 0.85);
+                text-align: center;
+                margin-top: 18px;
+                font-size: 14px;
+            }
+
+            .auth-link a {
+                color: #a8c0ff;
+                text-decoration: none;
+                font-weight: bold;
+            }
+
+            .auth-link a:hover {
+                text-decoration: underline;
+            }
+
+            @keyframes float {
+                0% { transform: translateY(0px); }
+                50% { transform: translateY(-15px); }
+                100% { transform: translateY(0px); }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="circle-1"></div>
+        <div class="circle-2"></div>
+        <div class="circle-3"></div>
+
+        <div class="card">
+            <h1>MealTube 🍜</h1>
+            <form id="loginForm" action="login.php" method="POST">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required autocomplete="username">
+
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required autocomplete="current-password">
+
+                <button type="submit">Login</button>
+            </form>
+            <div id="statusMessage" class="status-message"></div>
+            <p class="auth-link">Don't have an account? <a href="signup.html">Register here</a></p>
+        </div>
+
+        <script>
+            // Redirect to main app if already logged in
+            (async function checkSession() {
+                try {
+                    const res = await fetch("get_user.php");
+                    const user = await res.json();
+                    if (user.logged_in) {
+                        window.location.replace("index.html");
+                    }
+                } catch (err) {
+                    console.error("Session check failed:", err);
+                }
+            })();
+
+            document.getElementById("loginForm").addEventListener("submit", async function(event) {
+                event.preventDefault();
+
+                const username = document.getElementById("username").value;
+                const password = document.getElementById("password").value;
+                const statusEl = document.getElementById("statusMessage");
+                statusEl.textContent = "";
+                statusEl.className = "status-message";
+
+                try {
+                    const response = await fetch("login.php", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            username: username,
+                            password: password
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        statusEl.textContent = "Login successful! Redirecting...";
+                        statusEl.classList.add("status-success");
+                        window.location.href = "index.html";
+                    } else {
+                        statusEl.textContent = data.message || "Invalid credentials";
+                        statusEl.classList.add("status-error");
+                    }
+                } catch (error) {
+                    console.error("Error submitting login:", error);
+                    statusEl.textContent = "An error occurred during submission.";
+                    statusEl.classList.add("status-error");
+                }
+            });
+        </script>
+    </body>
+</html>
